@@ -1,0 +1,56 @@
+{% load static catalog_tags %}
+
+{% if page_obj %}
+    <div class="product-list">
+        {% for product in page_obj %}
+            <article class="product-card {{ product|row_class }}">
+                <div class="product-card__body">
+                    {% if product.image %}
+                        <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='{% static 'picture.svg' %}';">
+                    {% else %}
+                        <img class="product-image" src="{% static 'picture.svg' %}" alt="Изображение отсутствует">
+                    {% endif %}
+
+                    <h2>{{ product.name }}</h2>
+                    <p><strong>Артикул:</strong> {{ product.article }}</p>
+                    {% if product.discount and product.discount > 0 %}
+                        <p>
+                            <strong>Цена:</strong>
+                            <s>{{ product.price }} ₽</s>
+                            <span class="price-discount">{{ product|discounted_price }} ₽</span>
+                        </p>
+                    {% else %}
+                        <p><strong>Цена:</strong> {{ product.price }} ₽</p>
+                    {% endif %}
+                    <p><strong>Категория:</strong> {{ product.category.category_name }}</p>
+                    <p><strong>Поставщик:</strong> {{ product.supplier.supplier_name }}</p>
+                    <p><strong>Производитель:</strong> {{ product.manufacturer.manufacturer_name }}</p>
+                    <p><strong>На складе:</strong> {{ product|stock_total }} шт.</p>
+                </div>
+
+                {% if role == 'Администратор' %}
+                    <div class="product-card__actions">
+                        <a href="{% url 'product_edit' product.id %}" class="btn-action">Редактировать</a>
+                        <a href="{% url 'product_delete' product.id %}" class="btn-danger">Удалить</a>
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p>Товары не найдены.</p>
+        {% endfor %}
+    </div>
+
+    <nav class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}">назад</a>
+        {% endif %}
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">вперед</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">последняя</a>
+        {% endif %}
+    </nav>
+{% else %}
+    <p>Нет товаров для отображения.</p>
+{% endif %}

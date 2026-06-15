@@ -1,0 +1,106 @@
+{% extends "catalog/base.html" %}
+{% load catalog_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>Товары</h1>
+    {% if role == 'Администратор' %}
+        <a class="btn-action" href="{% url 'product_add' %}">Добавить товар</a>
+    {% endif %}
+</div>
+
+{% if role == 'Менеджер' or role == 'Администратор' %}
+    <form method="get" class="filters" id="filter-form">
+        <input type="text" name="search" id="search-input" placeholder="Поиск по всем полям" value="{{ search_query }}">
+        <select name="category" id="category-select">
+            <option value="">Все категории</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if filter_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.category_name }}</option>
+            {% endfor %}
+        </select>
+        <select name="supplier" id="supplier-select">
+            <option value="">Все поставщики</option>
+            {% for sup in suppliers %}
+                <option value="{{ sup.id }}" {% if filter_supplier == sup.id|stringformat:"s" %}selected{% endif %}>{{ sup.supplier_name }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" id="sort-select">
+            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>По названию</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Цена по возрастанию</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Цена по убыванию</option>
+            <option value="discount" {% if sort_by == 'discount' %}selected{% endif %}>Сначала скидки</option>
+            <option value="quantity_asc" {% if sort_by == 'quantity_asc' %}selected{% endif %}>Остатки по возрастанию</option>
+            <option value="quantity_desc" {% if sort_by == 'quantity_desc' %}selected{% endif %}>Остатки по убыванию</option>
+        </select>
+        <button type="submit" class="btn-secondary">Применить</button>
+    </form>
+{% endif %}
+
+<div id="product-list-container">
+    {% include "catalog/_product_list_partial.html" %}
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("filter-form");
+        const container = document.getElementById("product-list-container");
+        if (!form || !container) {
+            return;
+        }
+
+        const searchInput = document.getElementById("search-input");
+        const categorySelect = document.getElementById("category-select");
+        const supplierSelect = document.getElementById("supplier-select");
+        const sortSelect = document.getElementById("sort-select");
+
+        function updateProducts(page = 1) {
+            const params = new URLSearchParams({
+                search: searchInput.value,
+                category: categorySelect.value,
+                supplier: supplierSelect.value,
+                sort: sortSelect.value,
+                page: page,
+                ajax: 1
+            });
+
+            const browserParams = new URLSearchParams(params);
+            browserParams.delete("ajax");
+            window.history.pushState({}, "", window.location.pathname + "?" + browserParams.toString());
+
+            fetch(window.location.pathname + "?" + params.toString())
+                .then((response) => response.text())
+                .then((html) => {
+                    container.innerHTML = html;
+                    attachPaginationEvents();
+                })
+                .catch((error) => console.error("Ошибка при обновлении списка товаров:", error));
+        }
+
+        function attachPaginationEvents() {
+            container.querySelectorAll(".pagination a").forEach((link) => {
+                link.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    const urlParams = new URLSearchParams(this.search);
+                    updateProducts(urlParams.get("page") || 1);
+                });
+            });
+        }
+
+        let typingTimer;
+        searchInput.addEventListener("input", function () {
+            window.clearTimeout(typingTimer);
+            typingTimer = window.setTimeout(() => updateProducts(1), 250);
+        });
+        categorySelect.addEventListener("change", () => updateProducts(1));
+        supplierSelect.addEventListener("change", () => updateProducts(1));
+        sortSelect.addEventListener("change", () => updateProducts(1));
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            updateProducts(1);
+        });
+        attachPaginationEvents();
+    });
+</script>
+{% endblock %}

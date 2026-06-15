@@ -1,0 +1,17 @@
+1)Запуск:
+cd D:\shop_shop
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo_data
+python manage.py runserver
+2)входные данные:
+Админ: 94d5ous@gmail.com / uzWC67
+Менеджер: 1diph5e@tutanota.com / 8ntwUp
+3)Архитектура:
+config — настройки Django
+catalog — всё основное - модели, формы, вьюхи, шаблоны
+database/shop.sql — исходный дамп базы
+static — стили, картинки, лого
+Спсибо за проверку!

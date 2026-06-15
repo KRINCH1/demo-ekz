@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" role="img" aria-label="Изображение товара отсутствует">
+  <rect width="600" height="400" fill="#f5f7f8"/>
+  <rect x="18" y="18" width="564" height="364" rx="18" fill="#ffffff" stroke="#d0d5dd" stroke-width="4"/>
+  <path d="M145 260c56 20 124 29 207 29h56c28 0 48-20 43-46-4-23-26-40-52-40h-80c-35 0-66-14-89-40l-45-51c-7-8-20-5-23 6l-23 96c-5 20-2 36 6 46Z" fill="#e0ffff" stroke="#344054" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M242 199h139" stroke="#344054" stroke-width="12" stroke-linecap="round"/>
+  <path d="M184 245c61 18 138 26 232 21" stroke="#00a96b" stroke-width="14" stroke-linecap="round"/>
+  <text x="300" y="342" fill="#667085" font-family="Times New Roman, serif" font-size="28" text-anchor="middle">Фото товара</text>
+</svg>

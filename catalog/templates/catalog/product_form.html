@@ -1,0 +1,97 @@
+{% extends "catalog/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<div id="error-container" class="client-errors"></div>
+
+<form method="post" enctype="multipart/form-data" id="product-form" class="data-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-row">
+        <label>ID товара</label>
+        {% if is_edit %}
+            <input type="text" value="{{ product.id }}" readonly class="form-control readonly">
+        {% else %}
+            <span class="muted">Будет присвоен автоматически. Ожидается ID: {{ next_id }}</span>
+        {% endif %}
+    </div>
+
+    <div class="form-row">
+        <label>Фотография товара</label>
+        {% if product.image %}
+            <img class="form-preview" src="{{ product.image.url }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='{% static 'picture.svg' %}';">
+        {% else %}
+            <img class="form-preview" src="{% static 'picture.svg' %}" alt="Изображение отсутствует">
+        {% endif %}
+    </div>
+
+    <table class="form-table">
+        {{ form.as_table }}
+    </table>
+
+    <div class="form-actions">
+        <button type="submit" class="btn-action">Сохранить данные</button>
+        <a href="{% url 'product_list' %}" id="cancel-edit" class="btn-secondary">Отмена</a>
+    </div>
+</form>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const isEditPage = "{{ is_edit|yesno:'true,false' }}" === "true";
+        const productId = "{{ product.id|default:'' }}";
+        const lockKey = "editing_product_lock";
+
+        if (isEditPage) {
+            const currentLock = localStorage.getItem(lockKey);
+            if (currentLock && currentLock !== productId) {
+                alert("Вы уже редактируете другой товар в соседней вкладке. Завершите редактирование там.");
+                window.location.href = "{% url 'product_list' %}";
+                return;
+            }
+            localStorage.setItem(lockKey, productId);
+            window.addEventListener("beforeunload", () => localStorage.removeItem(lockKey));
+            document.getElementById("cancel-edit").addEventListener("click", () => localStorage.removeItem(lockKey));
+        }
+
+        const form = document.getElementById("product-form");
+        const errorContainer = document.getElementById("error-container");
+
+        form.addEventListener("submit", function (event) {
+            const errors = [];
+            const priceInput = document.querySelector("input[name='price']");
+            const quantityInput = document.querySelector("input[name='quantity']");
+            const price = parseFloat(priceInput.value.replace(",", "."));
+            const quantity = parseInt(quantityInput.value, 10);
+
+            priceInput.classList.remove("field-invalid");
+            quantityInput.classList.remove("field-invalid");
+
+            if (Number.isNaN(price) || price < 0) {
+                errors.push("Цена не может быть отрицательной.");
+                priceInput.classList.add("field-invalid");
+            }
+            if (Number.isNaN(quantity) || quantity < 0) {
+                errors.push("Количество на складе не может быть отрицательным.");
+                quantityInput.classList.add("field-invalid");
+            }
+
+            if (errors.length > 0) {
+                event.preventDefault();
+                errorContainer.style.display = "block";
+                errorContainer.innerHTML = "Обнаружены ошибки ввода:<br>" + errors.map((error) => "- " + error).join("<br>");
+                window.scrollTo(0, 0);
+            } else {
+                localStorage.removeItem(lockKey);
+            }
+        });
+    });
+</script>
+{% endblock %}

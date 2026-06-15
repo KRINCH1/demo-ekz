@@ -1,0 +1,27 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="delete-panel {% if is_in_orders %}delete-panel--blocked{% endif %}">
+    {% if is_in_orders %}
+        <h1>Удаление запрещено</h1>
+        <p>Товар <strong>{{ product.name }}</strong> уже фигурирует в заказах.</p>
+        <div class="warning-box">
+            Его удаление нарушит историю заказов. Вернитесь к списку, откройте редактирование товара и установите количество на складе равным <strong>0</strong>.
+        </div>
+        <a href="{% url 'product_list' %}" class="btn-secondary">Отмена и возврат к списку</a>
+    {% else %}
+        <h1>Удалить товар?</h1>
+        <p>Вы уверены, что хотите удалить <strong>{{ product.name }}</strong>?</p>
+        <div class="warning-box">
+            Действие необратимо: запись будет удалена из базы данных, а файл изображения будет стертый с диска.
+        </div>
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Да, удалить навсегда</button>
+            <a href="{% url 'product_list' %}" class="btn-secondary">Отмена</a>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

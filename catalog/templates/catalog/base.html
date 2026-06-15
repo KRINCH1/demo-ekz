@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Магазин обуви{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'shop.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo-block">
+            <img src="{% static 'logo.svg' %}" alt="Логотип" class="logo-image">
+            <a href="{% url 'product_list' %}" class="brand-title">Магазин обуви</a>
+        </div>
+        <div class="user-info">
+            {% if user.is_authenticated %}
+                <span class="user-name"><strong>{{ user.full_name }}</strong></span>
+                <span class="role-badge">({{ user.role.role_name }})</span>
+                <a href="{% url 'logout' %}">Выйти</a>
+            {% elif request.session.is_guest %}
+                <span class="user-name">Гость</span>
+                <a href="{% url 'logout' %}">Войти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <nav class="site-nav">
+        <button class="btn-back" type="button" onclick="window.history.back();">Назад</button>
+        <a href="{% url 'product_list' %}">Товары</a>
+        {% if user.is_authenticated %}
+            {% if user.role.role_name == 'Менеджер' or user.role.role_name == 'Администратор' %}
+                <a href="{% url 'order_list' %}">Заказы</a>
+            {% endif %}
+            {% if user.role.role_name == 'Администратор' %}
+                <a href="{% url 'product_add' %}">Добавить товар</a>
+            {% endif %}
+        {% endif %}
+    </nav>
+
+    {% if messages %}
+        <div class="messages-block">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        © 2026 Магазин обуви
+    </footer>
+
+    <dialog id="message-modal" class="message-modal">
+        <h2 id="modal-title"></h2>
+        <p id="modal-text"></p>
+        <button type="button" class="btn-action" onclick="document.getElementById('message-modal').close()">Понятно</button>
+    </dialog>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const messages = document.querySelectorAll(".alert");
+            if (messages.length === 0) {
+                return;
+            }
+
+            const modal = document.getElementById("message-modal");
+            const title = document.getElementById("modal-title");
+            const text = document.getElementById("modal-text");
+            const lastMessage = messages[messages.length - 1];
+
+            if (lastMessage.classList.contains("alert-success")) {
+                title.textContent = "Успешное действие";
+                title.style.color = "#2E8B57";
+            } else if (lastMessage.classList.contains("alert-error")) {
+                title.textContent = "Системная ошибка";
+                title.style.color = "#B42318";
+            } else if (lastMessage.classList.contains("alert-warning")) {
+                title.textContent = "Предупреждение";
+                title.style.color = "#A15C07";
+            } else {
+                title.textContent = "Информация";
+                title.style.color = "#333333";
+            }
+
+            text.textContent = lastMessage.innerText;
+            const block = document.querySelector(".messages-block");
+            if (block) {
+                block.style.display = "none";
+            }
+            modal.showModal();
+        });
+    </script>
+</body>
+</html>

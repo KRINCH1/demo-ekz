@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Магазин обуви">
+  <rect width="160" height="160" rx="22" fill="#7fff00"/>
+  <path d="M31 105c20 7 43 10 72 10h19c10 0 17-8 15-17-2-8-9-14-18-14H91c-12 0-23-5-31-14L45 53c-2-3-7-2-8 2l-8 34c-2 7-1 12 2 16Z" fill="#ffffff" stroke="#1f2933" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M65 82h49" stroke="#1f2933" stroke-width="6" stroke-linecap="round"/>
+  <path d="M45 96c20 6 47 8 82 7" stroke="#00a96b" stroke-width="8" stroke-linecap="round"/>
+</svg>
